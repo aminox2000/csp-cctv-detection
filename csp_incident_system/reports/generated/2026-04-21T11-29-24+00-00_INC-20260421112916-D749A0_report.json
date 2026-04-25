@@ -1,0 +1,103 @@
+{
+  "incident": {
+    "event_id": "INC-20260421112916-D749A0",
+    "detected_class": "smoke",
+    "confidence": 0.45,
+    "timestamp_iso": "2026-04-21T11:29:16+00:00",
+    "camera_id": "CAM-HTF-07",
+    "location": "HTF pipe corridor B-12",
+    "frame_index": 0,
+    "timestamp_seconds": 0.0,
+    "bbox": {
+      "x1": 984.0,
+      "y1": 663.0,
+      "x2": 1280.0,
+      "y2": 720.0
+    },
+    "video_source": "Videos - OneDrive(1).mp4",
+    "severity_hint": "medium",
+    "evidence": [
+      {
+        "class_name": "smoke",
+        "confidence": 0.45,
+        "bbox": {
+          "x1": 984.0,
+          "y1": 663.0,
+          "x2": 1280.0,
+          "y2": 720.0
+        },
+        "frame_index": 0,
+        "timestamp_seconds": 0.0,
+        "camera_id": "CAM-HTF-07",
+        "is_incident": true,
+        "source": "cctv"
+      }
+    ]
+  },
+  "explanation": {
+    "technical_explanation": "Smoke was detected near HTF pipe corridor B-12 by camera CAM-HTF-07 with confidence 0.45. Retrieved references suggest alignment with 2025 11 Smoke Near B12, Example Maintenance Email.",
+    "probable_cause": "Early combustion, insulation degradation, or a small HTF seepage heating nearby surfaces.",
+    "severity_level": "medium",
+    "recommended_actions": [
+      "Acknowledge the alarm and notify the control room supervisor.",
+      "Cross-check adjacent camera feeds and DCS alarms for confirmation.",
+      "Dispatch inspection personnel with thermal PPE and gas detection equipment.",
+      "Inspect insulation, flanges, and pipe supports in the visible plume area."
+    ],
+    "maintenance_priority": "P2",
+    "response_window_minutes": 15,
+    "incident_summary": "Smoke detected near HTF pipe corridor B-12. Estimated severity: medium. Dispatch field inspection within 15 minutes.",
+    "model_name": "template-fallback",
+    "generated_at": "2026-04-21T11:29:24+00:00"
+  },
+  "retrieved_documents": [
+    {
+      "document_id": "2025_11_smoke_near_b12",
+      "title": "2025 11 Smoke Near B12",
+      "source_type": "historical_incident",
+      "chunk_text": "# Incident Report: Smoke Near HTF Pipe Corridor B-12 - Date: 2025-11-14 - Camera: CAM-HTF-05 - Location: HTF pipe corridor B-12 - Observation: light gray smoke plume near flange pack between valve cluster VC-12 and expansion joint EJ-04 - Root cause: small HTF seepage contacting hot insulation and oxidized pipe cladding - Action taken: - local operator inspection within 12 minutes - temporary thermal shielding instal",
+      "similarity_score": 0.8001912832260132,
+      "metadata": {
+        "relative_path": "incident_reports\\2025_11_smoke_near_b12.md",
+        "source_path": "C:\\Users\\hp\\Documents\\New project\\project\\data\\knowledge_base\\incident_reports\\2025_11_smoke_near_b12.md",
+        "chunk_index": 1
+      }
+    },
+    {
+      "document_id": "example_maintenance_email",
+      "title": "Example Maintenance Email",
+      "source_type": "maintenance_email",
+      "chunk_text": "# Previous Maintenance Email Subject: [MEDIUM] Smoke observed near HTF manifold B-12 Operators confirmed intermittent smoke near B-12 during the evening shift. The plume was first visible on CAM-HTF-04 and then on CAM-HTF-05. Inspection found minor HTF seepage around a flange pack. Recommendation: - inspect within 15 minutes - compare with work permit list - monitor receiver outlet temperature trends",
+      "similarity_score": 0.7137562036514282,
+      "metadata": {
+        "relative_path": "emails\\example_maintenance_email.md",
+        "source_path": "C:\\Users\\hp\\Documents\\New project\\project\\data\\knowledge_base\\emails\\example_maintenance_email.md",
+        "chunk_index": 1
+      }
+    },
+    {
+      "document_id": "htf_loop_manual",
+      "title": "Htf Loop Manual",
+      "source_type": "maintenance_manual",
+      "chunk_text": "# HTF Loop Maintenance Manual ## Section 4.2 - Leak Symptoms Early HTF leakage can present as: - whitish vapor clouds around flanges or valve stems - light smoke from insulation or cladding surfaces - temperature imbalance between adjacent pipe segments - odor complaints from maintenance teams ## Section 4.3 - Immediate Checks 1. Confirm camera observation with adjacent views when available. 2. Check operator logs fo",
+      "similarity_score": 0.6295917630195618,
+      "metadata": {
+        "relative_path": "maintenance_manuals\\htf_loop_manual.md",
+        "source_path": "C:\\Users\\hp\\Documents\\New project\\project\\data\\knowledge_base\\maintenance_manuals\\htf_loop_manual.md",
+        "chunk_index": 1
+      }
+    },
+    {
+      "document_id": "2025_11_smoke_near_b12",
+      "title": "2025 11 Smoke Near B12",
+      "source_type": "historical_incident",
+      "chunk_text": "local operator inspection within 12 minutes - temporary thermal shielding installed - flange gasket replaced during the next safe maintenance window - Lessons learned: - early smoke signatures can precede a visible fire event - sunset glare made the plume harder to detect from one camera but visible from the adjacent view",
+      "similarity_score": 0.6081147789955139,
+      "metadata": {
+        "relative_path": "incident_reports\\2025_11_smoke_near_b12.md",
+        "source_path": "C:\\Users\\hp\\Documents\\New project\\project\\data\\knowledge_base\\incident_reports\\2025_11_smoke_near_b12.md",
+        "chunk_index": 2
+      }
+    }
+  ]
+}

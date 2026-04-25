@@ -1,0 +1,30 @@
+{
+  "cameras": [
+    {
+      "id": "SIMULATION",
+      "name": "Local Simulation Video",
+      "source": "test_simulation.mp4"
+    },
+    {
+      "id": "NOOR-CAM-01",
+      "name": "NOOR - Solar Field North",
+      "source": "rtsp://admin:admin12345@192.168.100.10:554/cam/realmonitor?channel=1&subtype=0"
+    },
+    {
+      "id": "NOOR-CAM-02",
+      "name": "NOOR - HTF Piping Corridor",
+      "source": "rtsp://admin:admin12345@192.168.100.11:554/cam/realmonitor?channel=1&subtype=0"
+    },
+    {
+      "id": "NOOR-CAM-03",
+      "name": "NOOR - Receiver Tower South",
+      "source": "rtsp://admin:admin12345@192.168.100.12:554/cam/realmonitor?channel=1&subtype=0"
+    },
+    {
+      "id": "LOCAL-TEST",
+      "name": "Local Webcam (Test)",
+      "source": "0"
+    }
+  ]
+}
+

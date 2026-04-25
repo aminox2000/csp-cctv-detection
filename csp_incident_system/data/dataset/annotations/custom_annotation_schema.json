@@ -1,0 +1,32 @@
+{
+  "image_path": "train/frame_000123.jpg",
+  "image_width": 1920,
+  "image_height": 1080,
+  "split": "train",
+  "metadata": {
+    "camera_id": "CAM-HTF-07",
+    "weather": "dusty_sunset",
+    "plant_zone": "HTF pipe corridor B-12",
+    "source_dataset": "custom_noor_cctv"
+  },
+  "objects": [
+    {
+      "class_name": "vapor_leak",
+      "bbox_xyxy": [612.0, 284.0, 1038.0, 790.0],
+      "attributes": {
+        "severity": "medium",
+        "occlusion": "low",
+        "is_false_positive": false
+      }
+    },
+    {
+      "class_name": "steam",
+      "bbox_xyxy": [1225.0, 175.0, 1510.0, 560.0],
+      "attributes": {
+        "severity": "low",
+        "is_false_positive": true
+      }
+    }
+  ]
+}
+

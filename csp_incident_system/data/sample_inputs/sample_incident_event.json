@@ -1,0 +1,19 @@
+{
+  "event_id": "INC-20260418123000-AB12CD",
+  "detected_class": "smoke",
+  "confidence": 0.81,
+  "timestamp_iso": "2026-04-18T12:30:00+00:00",
+  "camera_id": "CAM-HTF-07",
+  "location": "HTF pipe corridor B-12",
+  "frame_index": 248,
+  "timestamp_seconds": 9.92,
+  "bbox": {
+    "x1": 612.0,
+    "y1": 284.0,
+    "x2": 1038.0,
+    "y2": 790.0
+  },
+  "video_source": "demo_b12_shiftA.mp4",
+  "severity_hint": "medium"
+}
+

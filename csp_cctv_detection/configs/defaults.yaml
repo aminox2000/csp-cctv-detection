@@ -1,0 +1,62 @@
+project_name: csp_cctv_detection
+model: yolov8n.pt
+
+training:
+  imgsz: 640
+  epochs: 100
+  batch: 16
+  patience: 20
+  device: "auto"
+  workers: 8
+  optimizer: AdamW
+  lr0: 0.001
+  lrf: 0.01
+  weight_decay: 0.0005
+  freeze: 0
+  project: outputs/training
+  name: csp_fire_smoke_vapor
+  close_mosaic: 10
+  augment:
+    hsv_h: 0.015
+    hsv_s: 0.7
+    hsv_v: 0.5
+    degrees: 2.0
+    translate: 0.08
+    scale: 0.25
+    shear: 1.0
+    perspective: 0.0005
+    fliplr: 0.5
+    mosaic: 0.7
+    mixup: 0.1
+    erasing: 0.2
+
+inference:
+  conf: 0.35
+  iou: 0.45
+  alert_conf: 0.7
+  persistence_frames: 3
+  track_iou: 0.35
+  min_box_area_ratio: 0.0008
+
+# Severity thresholds used by the heuristic classifier.
+# Detections below min_severity_alert are logged but do not trigger an alarm.
+severity:
+  min_severity_alert: MODERATE   # LOW / INFO detections are silently logged
+  critical_cooldown_sec: 30      # minimum seconds between CRITICAL alerts for the same track
+
+dashboard:
+  host: 0.0.0.0
+  port: 8050
+  refresh_ms: 2000
+
+database:
+  enabled: true
+  path: outputs/alarms_history.sqlite
+
+smtp:
+  enabled: false  # Set to true to enable push notifications
+  host: smtp.gmail.com
+  port: 587
+  user: noor.security.test@gmail.com
+  password: your_app_password
+  recipient: admin@noor.company

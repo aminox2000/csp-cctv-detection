@@ -1,0 +1,9 @@
+{
+  "functions": {
+    "api/*.py": {
+      "runtime": "python3.12",
+      "maxDuration": 60,
+      "excludeFiles": "{artifacts/**,data/**,noor_ai/**,outputs/**,scripts/**,streamlit_deploy/**,__pycache__/**,.matplotlib/**,sales_forecasting_gui.py,streamlit_sales_app.py,requirements_full.txt,README_NOOR_AI.md,streamlit_noor*.log}"
+    }
+  }
+}

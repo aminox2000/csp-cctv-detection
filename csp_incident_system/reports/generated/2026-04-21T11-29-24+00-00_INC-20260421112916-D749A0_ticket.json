@@ -1,0 +1,15 @@
+{
+  "ticket_id": "MTK-20260421112916-D749A0",
+  "title": "Smoke inspection at HTF pipe corridor B-12",
+  "priority": "P2",
+  "status": "OPEN",
+  "assigned_team": "Operations & Maintenance",
+  "due_within_minutes": 15,
+  "description": "Smoke detected near HTF pipe corridor B-12. Estimated severity: medium. Dispatch field inspection within 15 minutes.",
+  "checklist": [
+    "Acknowledge the alarm and notify the control room supervisor.",
+    "Cross-check adjacent camera feeds and DCS alarms for confirmation.",
+    "Dispatch inspection personnel with thermal PPE and gas detection equipment.",
+    "Inspect insulation, flanges, and pipe supports in the visible plume area."
+  ]
+}

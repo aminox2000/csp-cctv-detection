@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Real-time AI-powered CCTV monitoring for CSP plant safety: fire, smoke, and HTF vapor leak detection.">
+    <title>CSP Safety Analytics Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
+</head>
+<body>
+    <main class="shell">
+        <!-- ── Hero ──────────────────────────────────────────── -->
+        <section class="hero">
+            <div>
+                <p class="eyebrow">AI CCTV Monitoring — Live</p>
+                <h1>Smart Fire, Smoke &amp; Vapor Leak Detection</h1>
+                <p class="subtitle">
+                    Real-time industrial safety analytics for CSP assets powered by YOLOv8 detection,
+                    temporal event verification, and false-alarm suppression heuristics.
+                </p>
+            </div>
+            <div class="controls">
+                <label for="cameraSelect">Camera Source</label>
+                <select id="cameraSelect">
+                    {% for camera in cameras %}
+                    <option value="{{ camera.id }}" {% if camera.id == default_camera_id %}selected{% endif %}>
+                        {{ camera.id }} — {{ camera.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <div class="upload-section">
+                    <label for="uploadSim">Upload Simulation Video</label>
+                    <input type="file" id="uploadSim" accept="video/mp4,video/avi,video/mkv,image/jpeg,image/png"/>
+                    <button id="uploadBtn" class="upload-btn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        Simulate
+                    </button>
+                    <p id="uploadStatus" style="display: none;"></p>
+                </div>
+
+                <p id="cameraMeta" class="meta" style="margin-top: 8px;">Initializing camera stream…</p>
+            </div>
+        </section>
+
+        <!-- ── Main Grid ─────────────────────────────────────── -->
+        <section class="grid">
+            <article class="panel video-panel">
+                <div class="panel-head">
+                    <h2>Live Feed</h2>
+                    <span id="statusBadge" class="badge">Connecting</span>
+                </div>
+                <div class="video-frame">
+                    <div id="loadingOverlay" class="loading-overlay">
+                        <div class="spinner"></div>
+                        <span style="color: var(--muted); font-size: 0.85rem;">Loading video stream…</span>
+                    </div>
+                    <img id="videoFeed" alt="Live CCTV feed">
+                </div>
+                <div class="video-meta">
+                    <span id="liveTimestamp">Waiting for frames…</span>
+                    <span id="frameInfo" style="color: var(--muted);"></span>
+                </div>
+            </article>
+
+            <article class="panel stats-panel">
+                <div class="panel-head">
+                    <h2>Alarm Counters</h2>
+                </div>
+                <div class="stats-cards">
+                    <div class="stat-card fire">
+                        <span>🔥 Fires</span>
+                        <strong id="fireCount">0</strong>
+                    </div>
+                    <div class="stat-card smoke">
+                        <span>💨 Smoke</span>
+                        <strong id="smokeCount">0</strong>
+                    </div>
+                    <div class="stat-card vapor">
+                        <span>🌫️ Vapor</span>
+                        <strong id="vaporCount">0</strong>
+                    </div>
+                </div>
+                <div class="active-alarms">
+                    <h3>Active Alarms</h3>
+                    <ul id="activeAlarmList"></ul>
+                </div>
+            </article>
+        </section>
+
+        <!-- ── Gallery ───────────────────────────────────────── -->
+        <section class="panel gallery-panel">
+            <div class="panel-head">
+                <h2>Alarm Screenshots</h2>
+            </div>
+            <div id="gallery" class="gallery"></div>
+        </section>
+
+        <!-- ── History ───────────────────────────────────────── -->
+        <section class="panel history-panel">
+            <div class="panel-head">
+                <h2>Alert History &amp; Reports</h2>
+                <button id="refreshHistoryBtn" class="refresh-btn">↻ Refresh</button>
+            </div>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Timestamp</th>
+                            <th>Camera</th>
+                            <th>Class</th>
+                            <th>Severity</th>
+                            <th>Conf</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const refreshMs = {{ refresh_ms|tojson }};
+        const cameraSelect = document.getElementById("cameraSelect");
+        const videoFeed = document.getElementById("videoFeed");
+        const cameraMeta = document.getElementById("cameraMeta");
+        const statusBadge = document.getElementById("statusBadge");
+        const liveTimestamp = document.getElementById("liveTimestamp");
+        const fireCount = document.getElementById("fireCount");
+        const smokeCount = document.getElementById("smokeCount");
+        const vaporCount = document.getElementById("vaporCount");
+        const activeAlarmList = document.getElementById("activeAlarmList");
+        const gallery = document.getElementById("gallery");
+        const historyTableBody = document.getElementById("historyTableBody");
+        const refreshHistoryBtn = document.getElementById("refreshHistoryBtn");
+        const loadingOverlay = document.getElementById("loadingOverlay");
+
+        const uploadSim = document.getElementById("uploadSim");
+        const uploadBtn = document.getElementById("uploadBtn");
+        const uploadStatus = document.getElementById("uploadStatus");
+
+        let currentCameraId = {{ default_camera_id|tojson }};
+        let knownActiveTracks = new Set();
+        let alarmMuted = true;
+        let videoLoaded = false;
+
+        // Init audio context on first click
+        document.body.addEventListener('click', () => { alarmMuted = false; }, { once: true });
+
+        function playAlarmSound() {
+            if (alarmMuted) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(800, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + 0.15);
+                gainNode.gain.setValueAtTime(0.12, ctx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+                osc.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.4);
+            } catch (e) { /* Audio blocked */ }
+        }
+
+        // Hide loading overlay once video loads
+        videoFeed.addEventListener('load', () => {
+            if (!videoLoaded) {
+                videoLoaded = true;
+                loadingOverlay.classList.add('hidden');
+            }
+        });
+
+        function setCamera(cameraId) {
+            currentCameraId = cameraId;
+            videoLoaded = false;
+            loadingOverlay.classList.remove('hidden');
+            // Add cache-busting timestamp to force browser to reconnect the MJPEG stream
+            videoFeed.src = `/video_feed?camera_id=${encodeURIComponent(cameraId)}&t=${Date.now()}`;
+            loadStatus();
+        }
+
+        function animateCount(el, newVal) {
+            const oldVal = parseInt(el.textContent) || 0;
+            if (oldVal !== newVal) {
+                el.textContent = newVal;
+                el.style.transform = 'scale(1.15)';
+                el.style.transition = 'transform 0.2s ease';
+                setTimeout(() => { el.style.transform = 'scale(1)'; }, 200);
+            }
+        }
+
+        function renderActiveAlarms(activeAlarms) {
+            activeAlarmList.innerHTML = "";
+            let newAlarmDetected = false;
+            let currentTrackIds = new Set();
+
+            if (!activeAlarms || activeAlarms.length === 0) {
+                const item = document.createElement("li");
+                item.className = "empty";
+                item.textContent = "No confirmed alarms — system nominal.";
+                activeAlarmList.appendChild(item);
+                knownActiveTracks.clear();
+                return;
+            }
+
+            activeAlarms.forEach((alarm) => {
+                currentTrackIds.add(alarm.track_id);
+                if ((alarm.class_name === "Fire" || alarm.class_name === "Smoke") && !knownActiveTracks.has(alarm.track_id)) {
+                    newAlarmDetected = true;
+                }
+
+                const item = document.createElement("li");
+                const displayName = alarm.sub_type ? alarm.sub_type.replace(/_/g, ' ') : alarm.class_name;
+                const severity = alarm.severity || "INFO";
+                const conf = typeof alarm.average_confidence === 'number' ? alarm.average_confidence.toFixed(2) : '—';
+                item.innerHTML = `
+                    <span class="alarm-class">${displayName}</span>
+                    <span class="sev-badge sev-${severity}">${severity}</span>
+                    <span style="color:var(--text-secondary)">T${alarm.track_id}</span>
+                    <span style="color:var(--muted)">${conf}</span>
+                    <span style="color:var(--muted)">${alarm.consecutive_frames}f</span>
+                `;
+                activeAlarmList.appendChild(item);
+            });
+
+            if (newAlarmDetected) playAlarmSound();
+            knownActiveTracks = currentTrackIds;
+        }
+
+        function renderGallery(alerts) {
+            gallery.innerHTML = "";
+            if (!alerts || alerts.length === 0) {
+                gallery.innerHTML = '<p class="empty-gallery">No alarm screenshots captured yet.</p>';
+                return;
+            }
+
+            alerts.forEach((alert) => {
+                const card = document.createElement("article");
+                card.className = "gallery-card";
+                const displayName = alert.sub_type ? alert.sub_type.replace(/_/g, ' ') : alert.class_name;
+                const severity = alert.severity || "INFO";
+                card.innerHTML = `
+                    <img src="${alert.image_url}" alt="${displayName} snapshot" loading="lazy">
+                    <div class="gallery-card-body">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <strong>${displayName}</strong>
+                            <span class="sev-badge sev-${severity}">${severity}</span>
+                        </div>
+                        <span>${alert.timestamp || ''}</span>
+                        <span>${alert.camera_id} · ${(alert.confidence || 0).toFixed(2)}</span>
+                    </div>
+                `;
+                gallery.appendChild(card);
+            });
+        }
+
+        async function loadStatus() {
+            try {
+                const response = await fetch(`/api/status?camera_id=${encodeURIComponent(currentCameraId)}`);
+                const payload = await response.json();
+
+                cameraMeta.textContent = `${payload.camera_name || ''} · ${payload.camera_source || ''}`;
+                liveTimestamp.textContent = payload.timestamp || "Waiting for frames…";
+
+                if (payload.error) {
+                    statusBadge.textContent = "Error";
+                    statusBadge.className = "badge error";
+                    cameraMeta.textContent += ` · ${payload.error}`;
+                } else {
+                    statusBadge.textContent = "Live";
+                    statusBadge.className = "badge ok";
+                }
+
+                const counts = payload.counts || {};
+                animateCount(fireCount, counts.Fire || 0);
+                animateCount(smokeCount, counts.Smoke || 0);
+                animateCount(vaporCount, counts.Vapor_Leak || 0);
+
+                renderActiveAlarms(payload.active_alarms || []);
+                renderGallery(payload.recent_alerts || []);
+            } catch (err) {
+                statusBadge.textContent = "Offline";
+                statusBadge.className = "badge error";
+            }
+        }
+
+        cameraSelect.addEventListener("change", (event) => {
+            setCamera(event.target.value);
+        });
+
+        uploadBtn.addEventListener("click", async () => {
+            if (!uploadSim.files || uploadSim.files.length === 0) return;
+            const file = uploadSim.files[0];
+            const formData = new FormData();
+            formData.append("file", file);
+
+            uploadStatus.style.display = "block";
+            uploadStatus.textContent = "⏳ Uploading…";
+            uploadBtn.disabled = true;
+
+            try {
+                const response = await fetch("/api/upload", { method: "POST", body: formData });
+                const data = await response.json();
+                if (data.camera_id) {
+                    uploadStatus.textContent = "✅ Simulation ready!";
+                    let optionExists = false;
+                    for (let i = 0; i < cameraSelect.options.length; i++) {
+                        if (cameraSelect.options[i].value === data.camera_id) optionExists = true;
+                    }
+                    if (!optionExists) {
+                        const opt = document.createElement('option');
+                        opt.value = data.camera_id;
+                        opt.textContent = data.camera_id + " — Simulation";
+                        cameraSelect.appendChild(opt);
+                    }
+                    cameraSelect.value = data.camera_id;
+                    setCamera(data.camera_id);
+                } else {
+                    uploadStatus.textContent = "❌ Error: " + (data.error || "Unknown");
+                }
+            } catch (err) {
+                uploadStatus.textContent = "❌ Upload failed.";
+            } finally {
+                uploadBtn.disabled = false;
+                setTimeout(() => { uploadStatus.style.display = "none"; }, 5000);
+            }
+        });
+
+        async function loadHistory() {
+            try {
+                const response = await fetch("/api/history");
+                const data = await response.json();
+                historyTableBody.innerHTML = "";
+                if (!data.history || data.history.length === 0) {
+                    historyTableBody.innerHTML = `<tr><td colspan="7" style="padding:20px;text-align:center;color:var(--muted);font-style:italic;">No history records found.</td></tr>`;
+                    return;
+                }
+                data.history.forEach(row => {
+                    const tr = document.createElement("tr");
+                    const displayName = row.sub_type ? row.sub_type.replace(/_/g, ' ') : row.class_name;
+                    const imgLink = row.image_path ? row.image_path.replace(/outputs[\\\/]alerts[\\\/]/g, '/alerts/').replace(/alerts[\\\/]/g, '/alerts/') : '#';
+                    tr.innerHTML = `
+                        <td style="color:var(--muted);">${row.id}</td>
+                        <td>${row.timestamp}</td>
+                        <td>${row.camera_id}</td>
+                        <td style="color:var(--accent);font-weight:600;">${displayName}</td>
+                        <td><span class="sev-badge sev-${row.severity}">${row.severity}</span></td>
+                        <td>${(row.confidence || 0).toFixed(2)}</td>
+                        <td><a href="${imgLink}" target="_blank" class="history-link">View ↗</a></td>
+                    `;
+                    historyTableBody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error("Failed to load history", err);
+            }
+        }
+
+        refreshHistoryBtn.addEventListener("click", loadHistory);
+
+        // Initial bootstrap
+        setCamera(currentCameraId);
+        setInterval(loadStatus, refreshMs);
+        loadHistory();
+    </script>
+</body>
+</html>

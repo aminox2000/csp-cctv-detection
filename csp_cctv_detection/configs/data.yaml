@@ -1,0 +1,11 @@
+path: C:/Users/hp/Documents/New project/csp_cctv_detection/dataset
+train: train/images
+val: valid/images
+test: test/images
+nc: 4
+names:
+  0: Fire
+  1: Smoke
+  2: Vapor_Leak
+  3: Normal
+

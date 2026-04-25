@@ -1,0 +1,13 @@
+path: ./project/data/dataset
+train: train
+val: val
+test: test
+names:
+  0: fire
+  1: smoke
+  2: vapor_leak
+  3: dust
+  4: shadow
+  5: steam
+  6: weather_glare
+

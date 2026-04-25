@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sales Forecast Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Vercel-Compatible ML App</p>
+          <h1>Sales Forecast Lab</h1>
+          <p class="lead">
+            Analysez vos ventes historiques, comparez plusieurs modèles et obtenez
+            une prédiction de nouvelles lignes dans une interface web compatible Vercel.
+          </p>
+        </div>
+        <div class="hero-card">
+          <p>Colonnes attendues</p>
+          <code>date, produit, prix, promotions, stock, region, ventes</code>
+        </div>
+      </header>
+
+      <main class="dashboard">
+        <section class="panel upload-panel">
+          <div class="panel-head">
+            <h2>1. Charger vos données</h2>
+            <p>Importez un CSV puis lancez l’analyse.</p>
+          </div>
+
+          <div class="upload-grid">
+            <label class="file-drop">
+              <input type="file" id="csvFile" accept=".csv" />
+              <span>Choisir un fichier CSV</span>
+              <small id="fileName">Aucun fichier sélectionné</small>
+            </label>
+            <button id="analyzeBtn" class="primary-btn">Analyser le fichier</button>
+          </div>
+
+          <div id="statusBox" class="status-box idle">En attente d’un fichier CSV.</div>
+        </section>
+
+        <section class="panel metrics-panel">
+          <div class="panel-head">
+            <h2>2. Résumé du modèle</h2>
+            <p>Métriques globales et période couverte.</p>
+          </div>
+          <div id="metricsGrid" class="metrics-grid">
+            <article class="metric-card"><span>Meilleur modèle</span><strong>-</strong></article>
+            <article class="metric-card"><span>MAE</span><strong>-</strong></article>
+            <article class="metric-card"><span>RMSE</span><strong>-</strong></article>
+            <article class="metric-card"><span>Période</span><strong>-</strong></article>
+          </div>
+        </section>
+
+        <section class="panel charts-panel">
+          <div class="panel-head">
+            <h2>3. Visualisations</h2>
+            <p>Graphes générés depuis les résultats de l’API.</p>
+          </div>
+          <div class="chart-grid">
+            <article class="chart-card wide"><canvas id="salesOverTimeChart"></canvas></article>
+            <article class="chart-card"><canvas id="salesByProductChart"></canvas></article>
+            <article class="chart-card"><canvas id="salesByRegionChart"></canvas></article>
+            <article class="chart-card wide"><canvas id="modelComparisonChart"></canvas></article>
+            <article class="chart-card wide"><canvas id="predictionChart"></canvas></article>
+            <article class="chart-card"><canvas id="residualsChart"></canvas></article>
+          </div>
+        </section>
+
+        <section class="panel tables-panel">
+          <div class="panel-head">
+            <h2>4. Diagnostics</h2>
+            <p>Valeurs manquantes, statistiques cibles et comparaison des modèles.</p>
+          </div>
+          <div class="table-grid">
+            <div>
+              <h3>Valeurs manquantes</h3>
+              <div id="missingValuesTable" class="table-box"></div>
+            </div>
+            <div>
+              <h3>Statistiques target</h3>
+              <div id="targetStatsTable" class="table-box"></div>
+            </div>
+            <div class="span-two">
+              <h3>Comparaison des modèles</h3>
+              <div id="comparisonTable" class="table-box"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel prediction-panel">
+          <div class="panel-head">
+            <h2>5. Prédire une nouvelle ligne</h2>
+            <p>La prédiction réentraîne la pipeline sur le CSV courant, puis calcule la ligne saisie.</p>
+          </div>
+          <form id="predictionForm" class="prediction-form">
+            <input type="date" id="predDate" required />
+            <input type="text" id="predProduit" placeholder="Produit" value="Produit_A" required />
+            <input type="number" id="predPrix" placeholder="Prix" value="19.99" step="0.01" required />
+            <input type="number" id="predPromotions" placeholder="Promotions" value="0" step="1" required />
+            <input type="number" id="predStock" placeholder="Stock" value="120" step="1" required />
+            <input type="text" id="predRegion" placeholder="Région" value="Nord" required />
+            <button type="submit" class="secondary-btn">Prédire</button>
+          </form>
+          <div id="predictionResult" class="status-box idle">Aucune prédiction demandée.</div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

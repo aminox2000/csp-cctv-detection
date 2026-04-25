@@ -1,0 +1,95 @@
+{
+  "incident": {
+    "event_id": "INC-20260424142948-E20C4E",
+    "detected_class": "smoke",
+    "confidence": 0.45,
+    "timestamp_iso": "2026-04-24T14:29:48+00:00",
+    "camera_id": "CAM-HTF-07",
+    "location": "HTF pipe corridor B-12",
+    "frame_index": 0,
+    "timestamp_seconds": 0.0,
+    "bbox": {
+      "x1": 0.0,
+      "y1": 601.0,
+      "x2": 1280.0,
+      "y2": 720.0
+    },
+    "video_source": "Videos - OneDrive.mp4",
+    "severity_hint": "medium",
+    "evidence": [
+      {
+        "class_name": "smoke",
+        "confidence": 0.45,
+        "bbox": {
+          "x1": 0.0,
+          "y1": 601.0,
+          "x2": 1280.0,
+          "y2": 720.0
+        },
+        "frame_index": 0,
+        "timestamp_seconds": 0.0,
+        "camera_id": "CAM-HTF-07",
+        "is_incident": true,
+        "source": "cctv"
+      }
+    ]
+  },
+  "explanation": {
+    "technical_explanation": "Smoke was detected near HTF pipe corridor B-12 by camera CAM-HTF-07 with confidence 0.45. Retrieved references suggest alignment with 2024 07 Vapor Release Loop L3, 2025 11 Smoke Near B12.",
+    "probable_cause": "Early combustion, insulation degradation, or a small HTF seepage heating nearby surfaces.",
+    "severity_level": "medium",
+    "recommended_actions": [
+      "Acknowledge the alarm and notify the control room supervisor.",
+      "Cross-check adjacent camera feeds and DCS alarms for confirmation.",
+      "Dispatch inspection personnel with thermal PPE and gas detection equipment.",
+      "Inspect insulation, flanges, and pipe supports in the visible plume area."
+    ],
+    "maintenance_priority": "P2",
+    "response_window_minutes": 15,
+    "incident_summary": "Smoke detected near HTF pipe corridor B-12. Estimated severity: medium. Dispatch field inspection within 15 minutes.",
+    "model_name": "template-fallback",
+    "generated_at": "2026-04-24T14:29:49+00:00"
+  },
+  "retrieved_documents": [
+    {
+      "document_id": "2024_07_vapor_release_loop_l3",
+      "title": "2024 07 Vapor Release Loop L3",
+      "source_type": "historical_incident",
+      "chunk_text": "# Incident Report: Vapor Release on Loop L3\n\n- Date: 2024-07-22\n- Camera: CAM-HTF-07\n- Location: HTF pipe corridor B-12\n- Observation: white-yellow translucent cloud expanding from a valve packing on loop L3\n- Root cause: degraded valve stem packing under thermal cycling\n- Consequence: local heat loss and temporary alarm escalation\n- Action taken:\n  - confirmed against DCS temperature deviation\n  - isolated the local section after operator approval\n  - replaced valve packing and inspected nearby supports\n- Safety note:\n  - visible vapor cloud in CSP operation may indicate HTF seepage, steam, or maintenance venting; cross-check with work permi",
+      "similarity_score": 11.0,
+      "metadata": {
+        "relative_path": "incident_reports\\2024_07_vapor_release_loop_l3.md"
+      }
+    },
+    {
+      "document_id": "2025_11_smoke_near_b12",
+      "title": "2025 11 Smoke Near B12",
+      "source_type": "historical_incident",
+      "chunk_text": "# Incident Report: Smoke Near HTF Pipe Corridor B-12\n\n- Date: 2025-11-14\n- Camera: CAM-HTF-05\n- Location: HTF pipe corridor B-12\n- Observation: light gray smoke plume near flange pack between valve cluster VC-12 and expansion joint EJ-04\n- Root cause: small HTF seepage contacting hot insulation and oxidized pipe cladding\n- Action taken:\n  - local operator inspection within 12 minutes\n  - temporary thermal shielding installed\n  - flange gasket replaced during the next safe maintenance window\n- Lessons learned:\n  - early smoke signatures can precede a visible fire event\n  - sunset glare made the plume harder to detect from one camera but visibl",
+      "similarity_score": 10.0,
+      "metadata": {
+        "relative_path": "incident_reports\\2025_11_smoke_near_b12.md"
+      }
+    },
+    {
+      "document_id": "emergency_response_htf_leak",
+      "title": "Emergency Response Htf Leak",
+      "source_type": "procedure",
+      "chunk_text": "# CSP Procedure: HTF Leak Response\n\n## Objective\n\nProvide a rapid, controlled response to suspected heat transfer fluid leakage.\n\n## Procedure\n\n1. Acknowledge the alarm in the control room.\n2. Validate with CCTV, DCS tags, and shift logbook.\n3. Dispatch the nearest qualified field technician with thermal PPE.\n4. Restrict non-essential access to the affected corridor.\n5. If flame is visible or leak grows, prepare controlled isolation of the section.\n6. Record the event in the maintenance ticketing system.\n7. Archive screenshots and generated report for later RCA.\n\n## Required evidence\n\n- camera ID\n- timestamp\n- location / loop number\n- estimat",
+      "similarity_score": 8.0,
+      "metadata": {
+        "relative_path": "procedures\\emergency_response_htf_leak.md"
+      }
+    },
+    {
+      "document_id": "htf_loop_manual",
+      "title": "Htf Loop Manual",
+      "source_type": "maintenance_manual",
+      "chunk_text": "# HTF Loop Maintenance Manual\n\n## Section 4.2 - Leak Symptoms\n\nEarly HTF leakage can present as:\n\n- whitish vapor clouds around flanges or valve stems\n- light smoke from insulation or cladding surfaces\n- temperature imbalance between adjacent pipe segments\n- odor complaints from maintenance teams\n\n## Section 4.3 - Immediate Checks\n\n1. Confirm camera observation with adjacent views when available.\n2. Check operator logs for active maintenance or authorized venting.\n3. Inspect recent thermal expansion transients.\n4. Verify whether insulation has darkened or deformed.\n\n## Section 4.4 - Escalation\n\nEscalate to P1 if:\n\n- open flame is visible\n- le",
+      "similarity_score": 7.0,
+      "metadata": {
+        "relative_path": "maintenance_manuals\\htf_loop_manual.md"
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+plant:
+  name: "NOOR-inspired CSP Plant"
+  site: "Ouarzazate-like configuration"
+  description: "Reference operating profile for heliostat field, solar receiver, HTF loops and thermal storage."
+
+cameras:
+  CAM-HTF-07:
+    zone: "HTF pipe corridor B-12"
+    critical_assets:
+      - "HTF supply pipe"
+      - "Expansion joint EJ-04"
+      - "Valve cluster VC-12"
+  CAM-RCV-02:
+    zone: "Receiver tower lower manifold"
+    critical_assets:
+      - "Receiver downcomer"
+      - "Insulation shield"
+  CAM-TES-03:
+    zone: "Thermal energy storage salt pump bay"
+    critical_assets:
+      - "Salt pump SP-03"
+      - "Heat tracing enclosure"
+
+severity_mapping:
+  fire: "high"
+  smoke: "medium"
+  vapor_leak: "high"
+
+response_windows_minutes:
+  fire: 5
+  smoke: 15
+  vapor_leak: 10
+

@@ -1,0 +1,10 @@
+{
+  "incident_summary": "Smoke detected near HTF pipe corridor B-12. Similar incidents previously matched minor HTF leakage and insulation overheating. Estimated severity: medium. Immediate inspection recommended within 15 minutes.",
+  "recommended_actions": [
+    "Acknowledge the alarm and notify the control room supervisor.",
+    "Cross-check adjacent camera feeds and DCS alarms for confirmation.",
+    "Dispatch inspection personnel with thermal PPE and gas detection equipment."
+  ],
+  "maintenance_priority": "P2"
+}
+
